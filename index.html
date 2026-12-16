@@ -18,6 +18,7 @@
         <a href="#about">About</a>
         <a href="#work">Work</a>
         <a href="#projects-section">Projects</a>
+        <a href="#reviews-section" id="reviews-link" hidden>Reviews</a>
         <a href="#certifications">Certifications</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -33,7 +34,7 @@
         <p class="lead">Backend developer · Python and Go</p>
         <p class="status">Open to industrial attachment opportunities</p>
         <p class="actions">
-          <a class="btn" href="assets\Brian Kennedy - Backend Developer CV.pdf" download>Download CV</a>
+          <a class="btn" href="assets/Brian%20Kennedy%20-%20Backend%20Developer%20CV.pdf" download>Download CV</a>
           <a class="btn ghost" href="#contact">Get in touch</a>
         </p>
       </div>
@@ -65,8 +66,24 @@
 
     <section id="projects-section">
       <h2>Projects</h2>
-      <p class="meta">Loaded from my GitHub by the API in <a href="https://github.com/scxbrian/portfolio-api">portfolio-api</a>.</p>
-      <div id="projects" aria-live="polite">Loading projects…</div>
+      <p id="repos-status" class="meta" aria-live="polite">Loading projects…</p>
+      <div id="projects-block" hidden>
+        <div id="projects-list" class="stack"></div>
+      </div>
+      <div id="selected-block" hidden>
+        <h3>Selected repositories</h3>
+        <div id="selected-list" class="grid"></div>
+      </div>
+      <div id="recent-block" hidden>
+        <h3>Recently active on GitHub</h3>
+        <div id="recent-list" class="grid"></div>
+      </div>
+      <p class="meta">Repositories sync automatically from <a href="https://github.com/scxbrian">my GitHub</a> through <a href="https://github.com/scxbrian/portfolio-api-go">portfolio-api-go</a>.</p>
+    </section>
+
+    <section id="reviews-section" hidden>
+      <h2>What people say</h2>
+      <div id="reviews-list" class="grid"></div>
     </section>
 
     <section id="certifications">

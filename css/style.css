@@ -99,7 +99,7 @@ h3 { margin: 24px 0 8px; font-size: 1.05rem; }
 .meta { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.tags li, .card span {
+.tags li {
   padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface); font-size: 0.9rem;
 }
@@ -130,3 +130,22 @@ footer.wrap { padding: 40px 20px; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 520px) {
   .hero { flex-direction: column; align-items: flex-start; padding-top: 36px; }
 }
+/* ---------- Projects, repos and reviews (filled in by js/app.js) ---------- */
+[hidden] { display: none !important; }
+.stack { display: grid; gap: 14px; margin-bottom: 8px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
+.card-head h3 { margin: 0; }
+.badge {
+  padding: 1px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  background: var(--accent); color: var(--on-accent);
+}
+
+.muted { color: var(--muted); }
+.tags.small { margin: 0 0 12px; gap: 6px; }
+.tags.small li { font-size: 0.8rem; padding: 1px 10px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.btn.small { padding: 4px 12px; font-size: 0.85rem; border-width: 1px; }
+.card .links .btn { text-decoration: none; }
+.review { margin: 0; }
+.review blockquote { margin: 0 0 10px; font-style: italic; }
+.review figcaption { font-size: 0.9rem; }

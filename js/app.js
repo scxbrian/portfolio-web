@@ -2,92 +2,136 @@
   "use strict";
 
   var API_BASE = ((window.PORTFOLIO_CONFIG || {}).apiBase || "").replace(/\/+$/, "");
-  var container = document.getElementById("projects");
-  if (!container) return;
-
-  var TITLES = { Python: "Python projects", Go: "Go projects" };
-  var OTHER_TITLE = "Other projects";
 
   function fetchJSON(url) {
-    return fetch(url, { signal: AbortSignal.timeout(5000) }).then(function (res) {
+    return fetch(url, { signal: AbortSignal.timeout(6000) }).then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
     });
   }
 
-  // Try the live API first; if it is unset, down or slow, use the bundled list.
-  function loadProjects() {
-    var bundled = function () { return fetchJSON("data/projects.json"); };
+  // Try the live API first; if it is unset, down or slow, use the bundled copy.
+  function loadPortfolio() {
+    var bundled = function () { return fetchJSON("data/portfolio.json"); };
     if (!API_BASE) return bundled();
-    return fetchJSON(API_BASE + "/api/projects").catch(function (err) {
-      console.warn("Backend unreachable, using bundled projects:", err);
+    return fetchJSON(API_BASE + "/api/portfolio").catch(function (err) {
+      console.warn("Backend unreachable, using bundled data:", err);
       return bundled();
     });
   }
 
-  // Only ever link to https URLs, whatever the data says.
+  // Only ever link to http(s) URLs, whatever the data says.
   function safeUrl(url) {
     try {
       var parsed = new URL(url);
-      return parsed.protocol === "https:" ? parsed.href : null;
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
     } catch (e) {
       return null;
     }
   }
 
-  function card(project) {
-    var href = safeUrl(project.repo_url);
-    var el = document.createElement(href ? "a" : "div");
-    el.className = "card";
-    if (href) {
-      el.href = href;
-      el.target = "_blank";
-      el.rel = "noopener";
-    }
-
-    var title = document.createElement("h4");
-    title.textContent = project.repo_name || "Untitled";
-
-    var text = document.createElement("p");
-    text.textContent = project.summary || "No description yet.";
-
-    el.append(title, text);
-    if (project.language) {
-      var tag = document.createElement("span");
-      tag.textContent = project.language;
-      el.append(tag);
-    }
-    return el;
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   }
 
-  function render(projects) {
-    var groups = { Python: [], Go: [], Other: [] };
-    projects.forEach(function (p) {
-      var key = Object.prototype.hasOwnProperty.call(TITLES, p.language) ? p.language : "Other";
-      groups[key].push(p);
-    });
-
-    container.textContent = "";
-    ["Python", "Go", "Other"].forEach(function (key) {
-      if (!groups[key].length) return;
-      var heading = document.createElement("h3");
-      heading.textContent = TITLES[key] || OTHER_TITLE;
-      var grid = document.createElement("div");
-      grid.className = "grid";
-      groups[key].forEach(function (p) { grid.append(card(p)); });
-      container.append(heading, grid);
-    });
-
-    if (!container.children.length) container.textContent = "No projects published yet.";
+  function link(href, label, className) {
+    var url = safeUrl(href);
+    if (!url) return null;
+    var a = el("a", className, label);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
   }
 
-  loadProjects()
+  function tags(list) {
+    var ul = el("ul", "tags small");
+    (list || []).forEach(function (t) { if (t) ul.append(el("li", null, t)); });
+    return ul.children.length ? ul : null;
+  }
+
+  function append(parent, children) {
+    children.forEach(function (c) { if (c) parent.append(c); });
+    return parent;
+  }
+
+  // ---- curated projects ----
+  function projectCard(p) {
+    var card = el("article", "card project");
+    var head = el("div", "card-head");
+    append(head, [el("h3", null, p.name || "Untitled"), p.status ? el("span", "badge", p.status) : null]);
+    var links = el("p", "links");
+    append(links, [link(p.live_url, "Live ↗", "btn small")]);
+    (p.repos || []).forEach(function (r) { append(links, [link(r.url, r.name, "btn small ghost")]); });
+    return append(card, [
+      head,
+      p.summary ? el("p", null, p.summary) : null,
+      p.description ? el("p", "muted", p.description) : null,
+      tags(p.tech),
+      links.children.length ? links : null
+    ]);
+  }
+
+  // ---- repos (selected and recent) ----
+  function repoCard(r) {
+    var card = el("article", "card");
+    var links = el("p", "links");
+    append(links, [link(r.live_url, "Live ↗", "btn small"), link(r.url, "Code", "btn small ghost")]);
+    return append(card, [
+      el("h4", null, r.name || "Untitled"),
+      el("p", null, r.summary || "No description yet."),
+      tags([r.language]),
+      links.children.length ? links : null
+    ]);
+  }
+
+  function reviewCard(r) {
+    var card = el("figure", "card review");
+    var who = el("figcaption");
+    var name = link(r.link, r.author) || el("strong", null, r.author);
+    append(who, [name, r.role ? el("span", "muted", " · " + r.role) : null]);
+    return append(card, [el("blockquote", null, "“" + r.text + "”"), who]);
+  }
+
+  function fill(id, items, make) {
+    var box = document.getElementById(id);
+    if (!box) return 0;
+    box.textContent = "";
+    items.forEach(function (item) { box.append(make(item)); });
+    return items.length;
+  }
+
+  function show(id, visible) {
+    var node = document.getElementById(id);
+    if (node) node.hidden = !visible;
+  }
+
+  function render(data) {
+    var projects = fill("projects-list", data.projects || [], projectCard);
+    var selected = fill("selected-list", data.selected || [], repoCard);
+    var recent = fill("recent-list", data.recent || [], repoCard);
+    var reviews = fill("reviews-list", data.reviews || [], reviewCard);
+
+    show("projects-block", projects > 0);
+    show("selected-block", selected > 0);
+    show("recent-block", recent > 0);
+    show("reviews-section", reviews > 0);
+    show("reviews-link", reviews > 0);
+    document.getElementById("repos-status").textContent =
+      projects + selected + recent > 0 ? "" : "No projects published yet.";
+  }
+
+  loadPortfolio()
     .then(function (data) {
-      if (!Array.isArray(data)) throw new Error("Unexpected data format");
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Unexpected data format");
       render(data);
     })
     .catch(function (err) {
       console.error(err);
-      container.textContent = "Projects are temporarily unavailable. You can find everything on my GitHub.";
+      document.getElementById("repos-status").textContent =
+        "Projects are temporarily unavailable. You can find everything on my GitHub.";
     });
 })();

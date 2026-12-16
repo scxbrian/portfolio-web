@@ -1,0 +1,56 @@
+{
+  "synced_at": "",
+  "projects": [
+    {
+      "slug": "synchela",
+      "name": "SyncHela",
+      "summary": "Personal finance app for Kenya: a double-entry ledger filled automatically from M-PESA and bank SMS, PDF statements and receipts.",
+      "description": "Android app (Kotlin Multiplatform, Compose), web app and FastAPI + PostgreSQL backend with 675 automated tests, self-hosted behind a Cloudflare Worker.",
+      "live_url": "https://synchela.scxlabs.co.ke",
+      "status": "Live · Android in testing",
+      "tech": ["Kotlin Multiplatform", "Jetpack Compose", "FastAPI", "PostgreSQL", "Docker", "Cloudflare Workers"],
+      "repos": [
+        { "name": "synchela-mobile", "url": "https://github.com/scxbrian/synchela-mobile" },
+        { "name": "synchela-api", "url": "https://github.com/scxbrian/synchela-api" },
+        { "name": "synchela-web", "url": "https://github.com/scxbrian/synchela-web" }
+      ]
+    },
+    {
+      "slug": "portfolio",
+      "name": "Portfolio API",
+      "summary": "The Go service behind this page: syncs pinned and recent repos from GitHub's GraphQL API into SQLite.",
+      "description": "",
+      "live_url": "https://briankennedy.vercel.app",
+      "status": "Live",
+      "tech": ["Go", "SQLite", "Docker", "GitHub GraphQL"],
+      "repos": [
+        { "name": "portfolio-api-go", "url": "https://github.com/scxbrian/portfolio-api-go" },
+        { "name": "portfolio-web", "url": "https://github.com/scxbrian/portfolio-web" }
+      ]
+    }
+  ],
+  "selected": [],
+  "recent": [
+    {
+      "name": "portfolio-web",
+      "url": "https://github.com/scxbrian/portfolio-web",
+      "summary": "Plain HTML, CSS and JavaScript frontend for my portfolio, deployed on Vercel.",
+      "language": "HTML",
+      "live_url": "https://briankennedy.vercel.app",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-11-26T00:00:00Z"
+    },
+    {
+      "name": "portfolio-api",
+      "url": "https://github.com/scxbrian/portfolio-api",
+      "summary": "The earlier Python version of the portfolio backend: FastAPI, signed GitHub webhooks and SQLite.",
+      "language": "Python",
+      "live_url": "",
+      "topics": [],
+      "stars": 0,
+      "pushed_at": "2026-11-13T00:00:00Z"
+    }
+  ],
+  "reviews": []
+}
