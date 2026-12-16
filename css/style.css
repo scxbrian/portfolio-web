@@ -198,3 +198,19 @@ footer.wrap { padding: 40px 20px; color: var(--muted); font-size: 0.9rem; }
   nav a { white-space: nowrap; }
   .feature { padding: 16px; }
 }
+
+/* ---------- Skills grid and education list (match the CV) ---------- */
+.skills { display: grid; grid-template-columns: 130px 1fr; gap: 6px 16px; margin: 0; }
+.skills dt { font-weight: 600; }
+.skills dd { margin: 0; color: var(--muted); }
+.edu { margin: 0; padding: 0; list-style: none; }
+.edu li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.edu li:last-child { border-bottom: 0; }
+.edu .when { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+@media (max-width: 520px) {
+  .skills { grid-template-columns: 1fr; gap: 0; }
+  .skills dd { margin-bottom: 8px; }
+}

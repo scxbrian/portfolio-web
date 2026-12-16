@@ -1,10 +1,10 @@
 # portfolio-web
 
-The frontend of my personal portfolio: a single static page written in plain HTML, CSS and JavaScript, with no framework and no build step. It lists who I am, what I'm working on, my certifications, and a set of projects that it loads from a small API of my own. If that API is unreachable, it quietly falls back to a bundled list, so the page never shows an error to a visitor.
+The frontend of my personal portfolio: a single static page written in plain HTML, CSS and JavaScript, with no framework and no build step. It covers who I am, my main work (SyncHela), my skills, education and certifications, and a projects section that it loads from a small API of my own. If that API is unreachable, it quietly falls back to a bundled list, so the page never shows an error to a visitor.
 
-The backend lives in a separate repository: [portfolio-api](https://github.com/scxbrian/portfolio-api).
+The backend lives in a separate repository: [portfolio-api-go](https://github.com/scxbrian/portfolio-api-go). It syncs my pinned and most recently pushed GitHub repositories automatically, and holds the curated projects and reviews I add from its command line. (The earlier Python version is [portfolio-api](https://github.com/scxbrian/portfolio-api).)
 
-**Status:** the frontend is complete and works on its own. The API is in development, so for now the page runs entirely from the bundled project list.
+**Status:** live at [briankennedy.vercel.app](https://briankennedy.vercel.app), with the Go API running on my home server behind Tailscale Funnel.
 
 ## Contents
 
@@ -23,27 +23,27 @@ The backend lives in a separate repository: [portfolio-api](https://github.com/s
 
 ## How it works
 
-The site is split in two on purpose. The **page itself**, meaning the text, layout and certificates, is static files served from Vercel's CDN. The **project list** is the only dynamic part, and it comes from an API that runs on my own home server.
+The site is split in two on purpose. The **page itself**, meaning the text, layout and certificates, is static files served from Vercel's CDN. The **projects section** (curated projects, pinned and recent repositories, and reviews) is the only dynamic part, and it comes from an API that runs on my own home server.
 
 ```
                     visitor's browser
                           |
           +---------------+----------------+
           |                                |
-   static files (Vercel)          GET /api/projects
-   index.html, css, js            (home server, via a tunnel)
+   static files (Vercel)          GET /api/portfolio
+   index.html, css, js            (home server, via Tailscale Funnel)
                                            |
                               fails, times out or unset?
                                            |
-                                  data/projects.json
+                                  data/portfolio.json
 ```
 
 On every page load, `js/app.js` does the following:
 
 1. Reads the API address from `js/config.js`.
-2. If an address is set, requests `/api/projects` with a five-second timeout.
-3. If that request fails for any reason, or no address is set, it loads `data/projects.json` instead.
-4. Groups the projects by language and builds the cards on the page.
+2. If an address is set, requests `/api/portfolio` with a six-second timeout, showing placeholder cards meanwhile.
+3. If that request fails for any reason, or no address is set, it loads `data/portfolio.json` instead.
+4. Builds the curated project cards, then the "Selected repositories" (my pinned repos) and "Recently active on GitHub" cards, then reviews. Empty sections stay hidden, and projects listed in `hideProjects` are skipped.
 5. Only if both sources fail does it show a short "temporarily unavailable" message with a pointer to my GitHub.
 
 Because the first-choice source is a computer in my house, the second-choice source is the point of the design. Power cuts and router reboots happen, and the page has to hold up through them.
@@ -56,10 +56,10 @@ portfolio-web/
 ├── css/
 │   └── style.css        # design tokens, layout, dark mode
 ├── js/
-│   ├── config.js        # the backend address, the only setting
-│   └── app.js           # loads projects, falls back to the bundled list
+│   ├── config.js        # the backend address and projects to hide
+│   └── app.js           # loads projects, falls back to the bundled copy
 ├── data/
-│   └── projects.json    # fallback project list
+│   └── portfolio.json   # fallback copy of the API response
 ├── assets/              # portrait, CV and certificate PDFs
 ├── README.md
 └── .gitignore
@@ -81,38 +81,46 @@ python -m http.server 5500
 
 Then open `http://localhost:5500`.
 
-To test against a local copy of the API, set `apiBase` in `js/config.js` to `http://127.0.0.1:8000`. One detail catches people out: the API only accepts requests from origins it has been told about, and `http://localhost:5500` and `http://127.0.0.1:5500` count as different origins. Whichever one you use in the browser must be listed in the API's `ALLOWED_ORIGINS` setting.
+To test against a local copy of the API (`go run ./cmd/portfolio serve` in portfolio-api-go), set `apiBase` in `js/config.js` to `http://127.0.0.1:8000`. One detail catches people out: the API only accepts requests from origins it has been told about, and `http://localhost:5500` and `http://127.0.0.1:5500` count as different origins. Whichever one you use in the browser must be listed in the API's `ALLOWED_ORIGINS` setting.
 
 ## Configuration
 
-There is exactly one setting, in `js/config.js`:
+The settings live in `js/config.js`:
 
 ```js
-window.PORTFOLIO_CONFIG = { apiBase: "" };
+window.PORTFOLIO_CONFIG = {
+  apiBase: "https://server.tail24046f.ts.net",
+  hideProjects: ["synchela"]
+};
 ```
 
-| Value | Behaviour |
+| Setting | Behaviour |
 | :--- | :--- |
-| `""` (empty) | Use only `data/projects.json`. |
-| `"https://api.example.com"` | Try the API first, then fall back to the bundled list. No trailing slash. |
+| `apiBase: ""` | Use only `data/portfolio.json`. |
+| `apiBase: "https://api.example.com"` | Try the API first, then fall back to the bundled copy. No trailing slash. |
+| `hideProjects` | Slugs of curated projects not to list under Projects, because the page already features them (SyncHela has its own Work section). |
 
-In production the address must be HTTPS. A page served over HTTPS cannot call an HTTP address, because browsers block that as mixed content, so the home server has to be exposed through something that provides TLS, such as a Cloudflare Tunnel.
+In production the address must be HTTPS. A page served over HTTPS cannot call an HTTP address, because browsers block that as mixed content, so the home server is exposed through Tailscale Funnel, which provides TLS.
 
 ## The data contract
 
-The API and the fallback file return the same thing: a JSON array of objects, so the page needs only one code path for both.
+`GET /api/portfolio` and `data/portfolio.json` have the same shape, so the page needs only one code path for both:
 
-| Field | Type | Meaning |
-| :--- | :--- | :--- |
-| `repo_name` | string | Card title. |
-| `repo_url` | string | Link target. Only `https:` URLs are ever linked. |
-| `language` | string or null | Decides the group: `Python`, `Go`, or anything else under "Other projects". |
-| `summary` | string or null | One-line description. Shown as plain text. |
-| `updated_at` | string | ISO 8601 timestamp. Used for ordering by the API, not displayed. |
+```json
+{
+  "synced_at": "2026-12-16T10:45:39Z",
+  "projects": [{ "slug", "name", "summary", "description", "live_url", "status", "tech": [], "repos": [{ "name", "url" }] }],
+  "selected": [{ "name", "url", "summary", "language", "live_url", "topics": [], "stars", "pushed_at" }],
+  "recent":   [ same as selected ],
+  "reviews":  [{ "id", "author", "role", "text", "link", "project" }]
+}
+```
 
-A group with no projects is not drawn, so a "Go projects" heading appears automatically once the first Go project is published.
+- `projects` are written by hand on the server; `selected` are my pinned GitHub repos; `recent` are my most recently pushed public repos.
+- Only `http:` and `https:` URLs are ever linked; every text value is shown as plain text.
+- `pushed_at` and `synced_at` are ISO 8601 and shown as "Updated 3 days ago" and "Last synced …".
 
-Because the two repositories are separate, this table is the agreement between them. If the API's response shape changes, this file and the fallback data must change with it.
+Because the two repositories are separate, this is the agreement between them. If the API's response shape changes, this file and the fallback data must change with it.
 
 ## Design decisions
 
@@ -132,7 +140,7 @@ The font stack uses whatever the visitor's device already has. It is less distin
 
 ### The fallback layer
 
-This is the most important decision in the project. Self-hosting means the backend will sometimes be down, and the cost of that must not fall on the visitor. The bundled `data/projects.json` is the same data in static form, served from the CDN that is almost never down. The five-second timeout handles the nastier failure mode: a server that accepts the connection but never answers would otherwise leave "Loading projects…" on the screen for the browser's default wait, which can be a minute or more.
+This is the most important decision in the project. Self-hosting means the backend will sometimes be down, and the cost of that must not fall on the visitor. The bundled `data/portfolio.json` is the same data in static form, served from the CDN that is almost never down. The six-second timeout handles the nastier failure mode: a server that accepts the connection but never answers would otherwise leave "Loading projects…" on the screen for the browser's default wait, which can be a minute or more.
 
 ### Treating all outside data as untrusted
 
@@ -144,11 +152,11 @@ Project summaries come from GitHub descriptions and README text, so they are not
 
 ### Accessibility
 
-The page uses proper landmarks (`header`, `nav`, `main`, `footer`), a skip-to-content link, visible keyboard focus outlines, an `aria-live` region for the project list, alt text on the portrait, and no smooth scrolling for visitors who have asked their system for reduced motion. The colours were chosen for readable contrast in both themes, and I verify that with Lighthouse and not by assumption.
+The page uses proper landmarks (`header`, `nav`, `main`, `footer`), a skip-to-content link, visible keyboard focus outlines, an `aria-live` region for the project list, a nav link that highlights the section on screen, alt text on the portrait, and no smooth scrolling or hover animation for visitors who have asked their system for reduced motion. The colours were chosen for readable contrast in both themes, and I verify that with Lighthouse and not by assumption.
 
 ## Trade-offs and known limitations
 
-- **The fallback list is maintained by hand,** so it can go out of date. A small script that regenerates it from the live API is on the roadmap.
+- **The fallback copy is maintained by hand,** so it can go out of date. Refresh it with `curl -s https://server.tail24046f.ts.net/api/portfolio > data/portfolio.json` and commit.
 - **Project cards need JavaScript.** The main content is in the static HTML, so search engines and link previews see it, but the project list appears only when the script runs.
 - **No contact form.** A static site cannot receive form submissions on its own, so contact is by email link. A form is possible once the API supports it.
 - **No analytics.** The site records nothing about visitors.
@@ -168,10 +176,10 @@ File names are case-sensitive on Vercel, which runs on Linux, even though Window
 
 Before merging a change to `main`:
 
-- [ ] The page renders in a narrow window (about 375 px wide): the navigation wraps and the hero stacks.
+- [ ] The page renders in a narrow window (about 375 px wide): the navigation scrolls sideways and the hero stacks.
 - [ ] Both colour schemes look right (switch the system theme between light and dark).
 - [ ] Every navigation link scrolls to its section, and the heading is not hidden behind the header.
-- [ ] The photo shows, "Download CV" saves the PDF, and all four certificate links open.
+- [ ] The photo shows, "Download CV" saves the current PDF, and all five certificate links open.
 - [ ] Fallback works: set `apiBase` to `"http://127.0.0.1:9"` (a closed port), reload, and confirm the projects still appear. Then restore the empty value.
 - [ ] The whole page can be used with the keyboard alone.
 - [ ] Lighthouse (Chrome DevTools) scores are good for performance, accessibility and best practices.
@@ -181,14 +189,16 @@ Before merging a change to `main`:
 
 - **Text and sections:** edit `index.html`.
 - **Appearance:** edit the variables at the top of `css/style.css`.
-- **Featured projects when the API is offline:** edit `data/projects.json`, keeping the shape described above.
-- **Certificates or the CV:** add the file to `assets/`, then link to it with exactly the same capitalisation.
+- **Projects, repos and reviews:** use the `pf` commands on the server (see `ADMIN_COMMANDS.txt` in portfolio-api-go). The site picks changes up within a minute.
+- **Content shown when the API is offline:** refresh `data/portfolio.json` (see above).
+- **SyncHela (Work section), skills and education:** edit `index.html`. Keep them in step with the CV.
+- **Certificates or the CV:** add the file to `assets/`, then link to it with exactly the same capitalisation. The CV is `assets/Brian Kennedy - CV.pdf`.
 - **Switching the backend address:** edit `apiBase` in `js/config.js`.
 
 ## Roadmap
 
-- Open Graph tags and a preview image for nicer link sharing.
-- A script that regenerates `data/projects.json` from the live API.
+- A dedicated 1200×630 preview image for link sharing.
+- A GitHub Action that refreshes `data/portfolio.json` from the live API.
 - A contact form and a private visit counter, once the API supports them.
 - A link checker and Lighthouse run in CI on every push.
 - A pass over contrast and keyboard behaviour with a screen reader.

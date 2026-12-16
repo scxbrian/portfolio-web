@@ -8,25 +8,67 @@
       "description": "Android app (Kotlin Multiplatform, Compose), web app and FastAPI + PostgreSQL backend with 675 automated tests, self-hosted behind a Cloudflare Worker.",
       "live_url": "https://synchela.scxlabs.co.ke",
       "status": "Live · Android in testing",
-      "tech": ["Kotlin Multiplatform", "Jetpack Compose", "FastAPI", "PostgreSQL", "Docker", "Cloudflare Workers"],
+      "tech": [
+        "Kotlin Multiplatform",
+        "Jetpack Compose",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Cloudflare Workers"
+      ],
       "repos": [
-        { "name": "synchela-mobile", "url": "https://github.com/scxbrian/synchela-mobile" },
-        { "name": "synchela-api", "url": "https://github.com/scxbrian/synchela-api" },
-        { "name": "synchela-web", "url": "https://github.com/scxbrian/synchela-web" }
+        {
+          "name": "synchela-mobile",
+          "url": "https://github.com/scxbrian/synchela-mobile"
+        },
+        {
+          "name": "synchela-api",
+          "url": "https://github.com/scxbrian/synchela-api"
+        },
+        {
+          "name": "synchela-web",
+          "url": "https://github.com/scxbrian/synchela-web"
+        }
       ]
     },
     {
       "slug": "portfolio",
       "name": "Portfolio API",
-      "summary": "The Go service behind this page: syncs pinned and recent repos from GitHub's GraphQL API into SQLite.",
-      "description": "",
+      "summary": "Rewrote my portfolio's backend from Python to Go: it syncs my pinned and most recently pushed GitHub repositories with one GraphQL query on a timer, so the site updates with no manual steps or per-repository webhooks.",
+      "description": "Added an admin command line for curated projects, reviews and per-repo overrides; packaged as a single static binary in a non-root distroless image, with tests that run without network access.",
       "live_url": "https://briankennedy.vercel.app",
       "status": "Live",
-      "tech": ["Go", "SQLite", "Docker", "GitHub GraphQL"],
+      "tech": [
+        "Go",
+        "SQLite",
+        "GitHub GraphQL API",
+        "Docker"
+      ],
       "repos": [
-        { "name": "portfolio-api-go", "url": "https://github.com/scxbrian/portfolio-api-go" },
-        { "name": "portfolio-web", "url": "https://github.com/scxbrian/portfolio-web" }
+        {
+          "name": "portfolio-api-go",
+          "url": "https://github.com/scxbrian/portfolio-api-go"
+        },
+        {
+          "name": "portfolio-web",
+          "url": "https://github.com/scxbrian/portfolio-web"
+        }
       ]
+    },
+    {
+      "slug": "homeserver",
+      "name": "Self-hosted home server",
+      "summary": "Repurposed a 2016 laptop into a Pop!_OS server running services in Docker, managed with Portainer, including Immich (photos) and Jellyfin (media), which my family uses daily.",
+      "description": "Handle uptime, access, networking and troubleshooting myself using logs and command-line tools; the server also hosts SyncHela's API and database.",
+      "live_url": "",
+      "status": "Running",
+      "tech": [
+        "Linux",
+        "Docker",
+        "Portainer",
+        "Tailscale"
+      ],
+      "repos": []
     }
   ],
   "selected": [],

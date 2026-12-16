@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Brian Kennedy | Backend Developer</title>
-  <meta name="description" content="Backend developer in Kenya (Python, Kotlin, Go). Builder of SyncHela, a live personal-finance app with a FastAPI and PostgreSQL backend and an offline-first Android app.">
+  <title>Brian Kennedy | Backend Software Engineer</title>
+  <meta name="description" content="Backend software engineer in Eldoret, Kenya (Python, Kotlin, Go). I built and operate SyncHela, a live personal-finance app with a FastAPI and PostgreSQL backend and a Kotlin Multiplatform Android app.">
   <meta name="theme-color" content="#0f766e">
   <link rel="canonical" href="https://briankennedy.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://briankennedy.vercel.app/">
-  <meta property="og:title" content="Brian Kennedy | Backend Developer">
+  <meta property="og:title" content="Brian Kennedy | Backend Software Engineer">
   <meta property="og:description" content="Python, Kotlin and Go. Builder of SyncHela, a live personal-finance app for Kenya.">
   <meta property="og:image" content="https://briankennedy.vercel.app/assets/portfoliopic.jpeg">
   <meta name="twitter:card" content="summary">
@@ -27,7 +27,7 @@
         <a href="#work">Work</a>
         <a href="#projects-section">Projects</a>
         <a href="#reviews-section" id="reviews-link" hidden>Reviews</a>
-        <a href="#certifications">Certifications</a>
+        <a href="#education">Education</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -39,7 +39,7 @@
       <img class="photo" src="assets/portfoliopic.jpeg" alt="Portrait of Brian Kennedy" width="140" height="140" onerror="this.remove()">
       <div>
         <h1>Brian Kennedy</h1>
-        <p class="lead">Backend developer · Python, Kotlin, Go</p>
+        <p class="lead">Backend software engineer · Python, Kotlin, Go</p>
         <p class="status">Open to internships, attachments and junior roles</p>
         <p class="actions">
           <a class="btn" href="assets/Brian%20Kennedy%20-%20CV.pdf" download>Download CV</a>
@@ -50,13 +50,19 @@
 
     <section id="about">
       <h2>About</h2>
-      <p>I build backends and the apps that use them, and I run them myself. My main project is <a href="#work">SyncHela</a>, a personal-finance app for Kenya that I designed, built and operate end to end: the API and database, the Android app, the web app and the server they run on.</p>
-      <p>I'm a Computer Science diploma student in Eldoret, graduating in December 2027. I write most of my backend code in Python, the Android app in Kotlin, and I rewrote this site's backend in Go.</p>
-      <h3>Tools I use</h3>
-      <ul class="tags">
-        <li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Kotlin Multiplatform</li><li>Jetpack Compose</li>
-        <li>Go</li><li>SQLite</li><li>Docker</li><li>GitHub Actions</li><li>Linux</li><li>Cloudflare</li>
-      </ul>
+      <p>I'm a backend software engineer who builds and runs software end to end. I've completed my Computer Science diploma coursework and am awaiting graduation in 2027.</p>
+      <p>I built and operate <a href="#work">SyncHela</a>, a live personal-finance app for Kenya: a FastAPI and PostgreSQL backend with 675 automated tests run on every push, a Kotlin Multiplatform Android app released to testers, and a web app, all self-hosted on a Linux server I administer.</p>
+      <p>I'm looking for a backend or software engineering internship, attachment or junior role.</p>
+
+      <h3>Technical skills</h3>
+      <dl class="skills">
+        <dt>Languages</dt><dd>Python, Kotlin, Go, SQL, Bash, JavaScript</dd>
+        <dt>Backend</dt><dd>FastAPI, SQLAlchemy, Alembic, REST API design, pytest, authentication and sessions</dd>
+        <dt>Mobile</dt><dd>Kotlin Multiplatform, Compose Multiplatform, SQLDelight, Koin, offline-first sync</dd>
+        <dt>Data</dt><dd>PostgreSQL, SQLite, schema design, migrations, query optimisation</dd>
+        <dt>Infrastructure</dt><dd>Linux (Pop!_OS, Mint), Docker and Compose, Portainer, GitHub Actions, Cloudflare Workers and R2, Tailscale</dd>
+        <dt>Networking</dt><dd>TCP/IP and subnetting (CIDR), DNS, DHCP and static addressing, HTTP/HTTPS</dd>
+      </dl>
     </section>
 
     <section id="work">
@@ -78,15 +84,15 @@
 
         <h4>What I built</h4>
         <ul class="plain">
-          <li><b>Backend:</b> FastAPI and PostgreSQL 18 around an append-only double-entry ledger covering M-PESA, banks, money market funds and cash. Tests run in GitHub Actions on every push.</li>
-          <li><b>Parsers:</b> M-PESA (including Fuliza and M-Shwari), Co-op Bank, Equity, Etica and Ziidi SMS, PDF statement import for five providers, and receipt reading from QR codes and OCR.</li>
-          <li><b>Android app:</b> Kotlin Multiplatform and Compose, offline first. A local SQLDelight cache, plus an outbox of writes that a sync engine replays in order. It captures SMS in the background and has a PIN and fingerprint lock and a home-screen widget. Signed APKs are released automatically from Git tags.</li>
-          <li><b>Accounts and security:</b> email verification codes, password reset, Google and Apple sign-in, rate limiting, an audit log and a data-retention job.</li>
-          <li><b>Operations:</b> Docker Compose on my own Linux server behind a Cloudflare Worker and Tailscale Funnel. The app connects as a least-privilege database role, with nightly encrypted backups to Cloudflare R2.</li>
+          <li>Built the backend in FastAPI and PostgreSQL 18 around an append-only double-entry ledger covering M-PESA, banks, money market funds and cash; 26 Alembic migrations and 675 pytest tests, run by GitHub Actions on every push.</li>
+          <li>Wrote parsers that turn M-PESA (including Fuliza and M-Shwari), Co-op Bank, Equity, Etica and Ziidi SMS into ledger transactions, plus PDF statement import for five providers and receipt reading from QR codes and OCR.</li>
+          <li>Built the Android app with Kotlin Multiplatform and Compose: offline-first (a local SQLDelight cache, and an outbox of writes replayed in order by a sync engine), background SMS capture, PIN and fingerprint lock, a home-screen widget, and signed APKs released automatically from Git tags (currently v1.0.12).</li>
+          <li>Implemented accounts with email verification codes, password reset, and Google and Apple sign-in; added rate limiting, an audit log and a data-retention job.</li>
+          <li>Run it in Docker Compose on my own server, published through a Cloudflare Worker and Tailscale Funnel, with the app connecting as a least-privilege database role and nightly encrypted backups to Cloudflare R2.</li>
         </ul>
 
         <ul class="tags small">
-          <li>Python</li><li>FastAPI</li><li>SQLAlchemy</li><li>PostgreSQL</li><li>Kotlin Multiplatform</li><li>Compose</li><li>SQLDelight</li><li>Docker</li><li>Cloudflare Workers</li>
+          <li>Python</li><li>FastAPI</li><li>SQLAlchemy</li><li>PostgreSQL</li><li>Kotlin Multiplatform</li><li>Docker</li><li>Cloudflare</li>
         </ul>
         <p class="links">
           <a class="btn small" href="https://synchela.scxlabs.co.ke" target="_blank" rel="noopener">Visit SyncHela ↗</a>
@@ -122,13 +128,13 @@
       <div id="reviews-list" class="grid"></div>
     </section>
 
-    <section id="certifications">
-      <h2>Certifications</h2>
-      <ul class="plain">
-        <li><a href="assets/PowerLearnProjectSoftWareDev.pdf">Certificate in Software Development</a>, Power Learn Project, graduated December 2025</li>
-        <li><a href="assets/OctoPrep.pdf">OctoPrep 8-Week Preparation Program</a>, 2026</li>
-        <li><a href="assets/SQLbiginnercert.pdf">SQL Beginner Certificate</a>, 2026</li>
-        <li><a href="assets/Postgresql.pdf">PostgreSQL Certificate</a>, 2026</li>
+    <section id="education">
+      <h2>Education and certifications</h2>
+      <ul class="edu">
+        <li><div><b>Diploma in Computer Science</b>, Rift Valley Technical Training Institute, Eldoret</div><span class="when">Coursework complete (awaiting graduation, 2027)</span></li>
+        <li><div><b>Software Engineering Accelerator (16 weeks)</b>, Power Learn Project · <a href="assets/PowerLearnProjectSoftWareDev.pdf">certificate</a></div><span class="when">Dec 2025</span></li>
+        <li><div><b>Relational Databases and SQL</b> · certificates: <a href="assets/SQLbiginnercert.pdf">Introduction to SQL</a>, <a href="assets/Postgresql.pdf">PostgreSQL: Become an SQL developer</a></div><span class="when">Jun 2026</span></li>
+        <li><div><b>OctoPrep 8-Week Career Preparation Program</b> · <a href="assets/OctoPrep.pdf">certificate</a></div><span class="when">Jun 2026</span></li>
       </ul>
     </section>
 
