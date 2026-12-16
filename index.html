@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brian Kennedy | Backend Developer</title>
-  <meta name="description" content="Backend developer working in Python and Go: APIs, data pipelines and self-hosted services.">
+  <meta name="description" content="Backend developer in Kenya (Python, Kotlin, Go). Builder of SyncHela, a live personal-finance app with a FastAPI and PostgreSQL backend and an offline-first Android app.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="canonical" href="https://briankennedy.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://briankennedy.vercel.app/">
+  <meta property="og:title" content="Brian Kennedy | Backend Developer">
+  <meta property="og:description" content="Python, Kotlin and Go. Builder of SyncHela, a live personal-finance app for Kenya.">
+  <meta property="og:image" content="https://briankennedy.vercel.app/assets/portfoliopic.jpeg">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f766e'/><text x='50' y='70' font-family='Arial' font-size='60' font-weight='bold' fill='white' text-anchor='middle'>BK</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -31,42 +39,70 @@
       <img class="photo" src="assets/portfoliopic.jpeg" alt="Portrait of Brian Kennedy" width="140" height="140" onerror="this.remove()">
       <div>
         <h1>Brian Kennedy</h1>
-        <p class="lead">Backend developer · Python and Go</p>
-        <p class="status">Open to industrial attachment opportunities</p>
+        <p class="lead">Backend developer · Python, Kotlin, Go</p>
+        <p class="status">Open to internships, attachments and junior roles</p>
         <p class="actions">
-          <a class="btn" href="assets/Brian%20Kennedy%20-%20Backend%20Developer%20CV.pdf" download>Download CV</a>
-          <a class="btn ghost" href="#contact">Get in touch</a>
+          <a class="btn" href="assets/Brian%20Kennedy%20-%20CV.pdf" download>Download CV</a>
+          <a class="btn ghost" href="#work">See my work</a>
         </p>
       </div>
     </section>
 
     <section id="about">
       <h2>About</h2>
-      <p>I build APIs, data pipelines and the services behind them. I work in Python and I'm learning Go, which is the language I plan to move my backend projects to.</p>
-      <p>I'm designing FlowSignal, a platform for creators in the African digital economy. I also run my own backend services on a home server, so I work on deployment as well as code.</p>
-      <h3>Tools</h3>
+      <p>I build backends and the apps that use them, and I run them myself. My main project is <a href="#work">SyncHela</a>, a personal-finance app for Kenya that I designed, built and operate end to end: the API and database, the Android app, the web app and the server they run on.</p>
+      <p>I'm a Computer Science diploma student in Eldoret, graduating in December 2027. I write most of my backend code in Python, the Android app in Kotlin, and I rewrote this site's backend in Go.</p>
+      <h3>Tools I use</h3>
       <ul class="tags">
-        <li>Python</li><li>FastAPI</li><li>Go</li><li>PostgreSQL</li><li>SQLite</li><li>Linux</li><li>Git</li>
+        <li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Kotlin Multiplatform</li><li>Jetpack Compose</li>
+        <li>Go</li><li>SQLite</li><li>Docker</li><li>GitHub Actions</li><li>Linux</li><li>Cloudflare</li>
       </ul>
     </section>
 
     <section id="work">
       <h2>Work</h2>
-      <article class="item">
-        <h3>Independent projects: FlowSignal and BomaShop</h3>
-        <p class="meta">October 2025 to present</p>
-        <p>Designing the backend logic, database schemas and data flow for both products. Both are at the planning stage, so I practise the pieces I will need in the projects below.</p>
+      <article class="item feature">
+        <div class="card-head">
+          <h3>SyncHela · founder and sole developer</h3>
+          <span class="badge">Live</span>
+        </div>
+        <p class="meta">November 2026 to present · <a href="https://synchela.scxlabs.co.ke" target="_blank" rel="noopener">synchela.scxlabs.co.ke</a></p>
+        <p>A personal-finance app for Kenya. It reads M-PESA and bank SMS, PDF statements and receipts, and turns them into a double-entry ledger, so your balances stay accurate without typing in every transaction.</p>
+
+        <ul class="stats" aria-label="SyncHela in numbers">
+          <li><strong>675</strong><span>automated backend tests</span></li>
+          <li><strong>26</strong><span>database migrations</span></li>
+          <li><strong>5</strong><span>SMS senders parsed</span></li>
+          <li><strong>v1.0.12</strong><span>Android release</span></li>
+        </ul>
+
+        <h4>What I built</h4>
+        <ul class="plain">
+          <li><b>Backend:</b> FastAPI and PostgreSQL 18 around an append-only double-entry ledger covering M-PESA, banks, money market funds and cash. Tests run in GitHub Actions on every push.</li>
+          <li><b>Parsers:</b> M-PESA (including Fuliza and M-Shwari), Co-op Bank, Equity, Etica and Ziidi SMS, PDF statement import for five providers, and receipt reading from QR codes and OCR.</li>
+          <li><b>Android app:</b> Kotlin Multiplatform and Compose, offline first. A local SQLDelight cache, plus an outbox of writes that a sync engine replays in order. It captures SMS in the background and has a PIN and fingerprint lock and a home-screen widget. Signed APKs are released automatically from Git tags.</li>
+          <li><b>Accounts and security:</b> email verification codes, password reset, Google and Apple sign-in, rate limiting, an audit log and a data-retention job.</li>
+          <li><b>Operations:</b> Docker Compose on my own Linux server behind a Cloudflare Worker and Tailscale Funnel. The app connects as a least-privilege database role, with nightly encrypted backups to Cloudflare R2.</li>
+        </ul>
+
+        <ul class="tags small">
+          <li>Python</li><li>FastAPI</li><li>SQLAlchemy</li><li>PostgreSQL</li><li>Kotlin Multiplatform</li><li>Compose</li><li>SQLDelight</li><li>Docker</li><li>Cloudflare Workers</li>
+        </ul>
+        <p class="links">
+          <a class="btn small" href="https://synchela.scxlabs.co.ke" target="_blank" rel="noopener">Visit SyncHela ↗</a>
+          <a class="btn small ghost" href="https://github.com/scxbrian/synchela-api" target="_blank" rel="noopener">synchela-api</a>
+          <a class="btn small ghost" href="https://github.com/scxbrian/synchela-mobile" target="_blank" rel="noopener">synchela-mobile</a>
+          <a class="btn small ghost" href="https://github.com/scxbrian/synchela-web" target="_blank" rel="noopener">synchela-web</a>
+        </p>
       </article>
-      <h3>Currently learning</h3>
-      <ul class="plain">
-        <li>Go: HTTP services and concurrency</li>
-        <li>Testing and CI/CD for my own projects</li>
-      </ul>
     </section>
 
     <section id="projects-section">
       <h2>Projects</h2>
-      <p id="repos-status" class="meta" aria-live="polite">Loading projects…</p>
+      <p id="repos-status" class="meta" aria-live="polite"><span class="visually-hidden">Loading projects…</span></p>
+      <div id="skeleton" class="grid" aria-hidden="true">
+        <div class="card skeleton"></div><div class="card skeleton"></div><div class="card skeleton"></div>
+      </div>
       <div id="projects-block" hidden>
         <div id="projects-list" class="stack"></div>
       </div>
@@ -78,7 +114,7 @@
         <h3>Recently active on GitHub</h3>
         <div id="recent-list" class="grid"></div>
       </div>
-      <p class="meta">Repositories sync automatically from <a href="https://github.com/scxbrian">my GitHub</a> through <a href="https://github.com/scxbrian/portfolio-api-go">portfolio-api-go</a>.</p>
+      <p class="meta sync-note">Repositories sync automatically from <a href="https://github.com/scxbrian">my GitHub</a> through <a href="https://github.com/scxbrian/portfolio-api-go">portfolio-api-go</a>, a small Go service I wrote.<span id="synced-at"></span></p>
     </section>
 
     <section id="reviews-section" hidden>
@@ -88,7 +124,7 @@
 
     <section id="certifications">
       <h2>Certifications</h2>
-            <ul class="plain">
+      <ul class="plain">
         <li><a href="assets/PowerLearnProjectSoftWareDev.pdf">Certificate in Software Development</a>, Power Learn Project, graduated December 2025</li>
         <li><a href="assets/OctoPrep.pdf">OctoPrep 8-Week Preparation Program</a>, 2026</li>
         <li><a href="assets/SQLbiginnercert.pdf">SQL Beginner Certificate</a>, 2026</li>
@@ -98,16 +134,17 @@
 
     <section id="contact">
       <h2>Contact</h2>
-      <p>Email is the quickest way to reach me.</p>
-      <p>
-        <a href="mailto:scxbrian@gmail.com">scxbrian@gmail.com</a><br>
-        <a href="https://github.com/scxbrian">GitHub</a> · <a href="https://www.linkedin.com/in/brian-kennedy-751342364/">LinkedIn</a>
+      <p>I'm looking for a backend or software engineering internship, attachment or junior role. Email is the quickest way to reach me.</p>
+      <p class="actions">
+        <a class="btn" href="mailto:scxbrian@gmail.com">scxbrian@gmail.com</a>
+        <a class="btn ghost" href="https://github.com/scxbrian" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/brian-kennedy-751342364/" target="_blank" rel="noopener">LinkedIn</a>
       </p>
     </section>
 
   </main>
 
-  <footer class="wrap">© 2026 Brian Kennedy</footer>
+  <footer class="wrap">© 2026 Brian Kennedy · <a href="#top">Back to top</a></footer>
 
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>

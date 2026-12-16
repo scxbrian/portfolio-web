@@ -53,7 +53,9 @@ img { max-width: 100%; }
 /* ---------- Header and navigation ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 5;
-  background: var(--bg); border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
 }
 .bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -62,7 +64,8 @@ img { max-width: 100%; }
 .brand { font-weight: 700; color: var(--text); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 nav a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
-nav a:hover { color: var(--accent); }
+nav a:hover, nav a.active { color: var(--accent); }
+nav a.active { font-weight: 600; }
 
 /* ---------- Hero ---------- */
 .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 56px 0 8px; }
@@ -120,7 +123,11 @@ h3 { margin: 24px 0 8px; font-size: 1.05rem; }
   display: block; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--surface); color: var(--text); text-decoration: none;
 }
+.card { transition: border-color .15s, transform .15s, box-shadow .15s; }
 .card:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / .06); }
+}
 .card h4 { margin: 0 0 6px; font-size: 1.05rem; }
 .card p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
 
@@ -149,3 +156,45 @@ footer.wrap { padding: 40px 20px; color: var(--muted); font-size: 0.9rem; }
 .review { margin: 0; }
 .review blockquote { margin: 0 0 10px; font-style: italic; }
 .review figcaption { font-size: 0.9rem; }
+
+/* ---------- Featured work, stats, repo details, loading ---------- */
+.feature { border-left: 4px solid var(--accent); padding: 22px; }
+.feature h4 { margin: 18px 0 6px; font-size: 1rem; }
+.feature .plain li { margin: 8px 0; }
+.feature .tags.small { margin-top: 16px; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;
+  margin: 18px 0 4px; padding: 0; list-style: none;
+}
+.stats li {
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+.stats strong { display: block; font-size: 1.4rem; line-height: 1.2; color: var(--accent); }
+.stats span { font-size: 0.85rem; color: var(--muted); }
+
+.repo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); }
+.lang::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px;
+  border-radius: 50%; background: var(--dot, var(--muted)); vertical-align: -1px;
+}
+.card { display: flex; flex-direction: column; }
+.card .links { margin-top: auto; }
+
+.skeleton { min-height: 150px; background: linear-gradient(90deg, var(--surface) 25%, var(--line) 50%, var(--surface) 75%); background-size: 200% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: shimmer 1.4s infinite linear; }
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.sync-note { margin-top: 18px; }
+
+@media (max-width: 520px) {
+  nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+  nav a { white-space: nowrap; }
+  .feature { padding: 16px; }
+}

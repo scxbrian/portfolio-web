@@ -1,7 +1,32 @@
 (function () {
   "use strict";
 
-  var API_BASE = ((window.PORTFOLIO_CONFIG || {}).apiBase || "").replace(/\/+$/, "");
+  var CONFIG = window.PORTFOLIO_CONFIG || {};
+  var API_BASE = (CONFIG.apiBase || "").replace(/\/+$/, "");
+  var HIDE_PROJECTS = CONFIG.hideProjects || [];
+
+  // GitHub's colours for the languages most likely to appear.
+  var LANG_COLORS = {
+    Python: "#3572A5", Go: "#00ADD8", Kotlin: "#A97BFF", TypeScript: "#3178c6",
+    JavaScript: "#f1e05a", HTML: "#e34c26", CSS: "#563d7c", Shell: "#89e051",
+    Java: "#b07219", Dart: "#00B4AB", Dockerfile: "#384d54"
+  };
+
+  // "3 days ago" style text for a date string; empty if the date is missing or invalid.
+  function ago(iso) {
+    var then = Date.parse(iso);
+    if (!iso || isNaN(then)) return "";
+    var mins = Math.round((Date.now() - then) / 60000);
+    var steps = [[60, "minute"], [24, "hour"], [30, "day"], [12, "month"], [Infinity, "year"]];
+    var value = mins, unit = "minute";
+    for (var i = 0; i < steps.length; i++) {
+      unit = steps[i][1];
+      if (Math.abs(value) < steps[i][0]) break;
+      value = Math.round(value / steps[i][0]);
+    }
+    if (value < 1 && unit === "minute") return "just now";
+    return value + " " + unit + (value === 1 ? "" : "s") + " ago";
+  }
 
   function fetchJSON(url) {
     return fetch(url, { signal: AbortSignal.timeout(6000) }).then(function (res) {
@@ -80,10 +105,19 @@
     var card = el("article", "card");
     var links = el("p", "links");
     append(links, [link(r.live_url, "Live ↗", "btn small"), link(r.url, "Code", "btn small ghost")]);
+    var meta = el("p", "repo-meta");
+    if (r.language) {
+      var lang = el("span", "lang", r.language);
+      lang.style.setProperty("--dot", LANG_COLORS[r.language] || "var(--muted)");
+      meta.append(lang);
+    }
+    var when = ago(r.pushed_at);
+    if (when) meta.append(el("span", null, "Updated " + when));
+    if (r.stars > 0) meta.append(el("span", null, "★ " + r.stars));
     return append(card, [
       el("h4", null, r.name || "Untitled"),
       el("p", null, r.summary || "No description yet."),
-      tags([r.language]),
+      meta.children.length ? meta : null,
       links.children.length ? links : null
     ]);
   }
@@ -110,7 +144,8 @@
   }
 
   function render(data) {
-    var projects = fill("projects-list", data.projects || [], projectCard);
+    var shown = (data.projects || []).filter(function (p) { return HIDE_PROJECTS.indexOf(p.slug) === -1; });
+    var projects = fill("projects-list", shown, projectCard);
     var selected = fill("selected-list", data.selected || [], repoCard);
     var recent = fill("recent-list", data.recent || [], repoCard);
     var reviews = fill("reviews-list", data.reviews || [], reviewCard);
@@ -120,9 +155,30 @@
     show("recent-block", recent > 0);
     show("reviews-section", reviews > 0);
     show("reviews-link", reviews > 0);
+    show("skeleton", false);
+    var synced = ago(data.synced_at);
+    document.getElementById("synced-at").textContent = synced ? " Last synced " + synced + "." : "";
     document.getElementById("repos-status").textContent =
       projects + selected + recent > 0 ? "" : "No projects published yet.";
   }
+
+  // Highlight the nav link for the section on screen.
+  function trackSections() {
+    if (!("IntersectionObserver" in window)) return;
+    var links = {};
+    document.querySelectorAll("nav a[href^='#']").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting || !links[e.target.id]) return;
+        Object.keys(links).forEach(function (id) { links[id].classList.toggle("active", id === e.target.id); });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    Object.keys(links).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+  }
+  trackSections();
 
   loadPortfolio()
     .then(function (data) {
@@ -131,6 +187,7 @@
     })
     .catch(function (err) {
       console.error(err);
+      show("skeleton", false);
       document.getElementById("repos-status").textContent =
         "Projects are temporarily unavailable. You can find everything on my GitHub.";
     });
